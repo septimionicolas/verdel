@@ -19,8 +19,8 @@ export const SECTIONS = [
     hook: 'Comida y bebida juntas salen menos.',
     art: 'toast',
     items: [
-      { code: 'cp', name: 'Pizza común + Norte de litro', kitchen: [{ station: 'pizzas', label: 'Pizza común' }], options: [{ label: '', priceCents: pesos(20000), listCents: pesos(25000) }] },
-      { code: 'cd', name: '12 empanadas + Norte de litro', kitchen: [{ station: 'pizzas', label: '12 empanadas' }], options: [{ label: '', priceCents: pesos(25000), listCents: pesos(29000) }] },
+      { code: 'cp', name: 'Pizza común + Norte de litro', kitchen: [{ station: 'pizzas', label: 'Pizza común' }], options: [{ label: '', priceCents: pesos(20000), listCents: pesos(26000) }] },
+      { code: 'cd', name: '12 empanadas + Norte de litro', kitchen: [{ station: 'pizzas', label: '12 empanadas' }], options: [{ label: '', priceCents: pesos(25000), listCents: pesos(30000) }] },
       { code: 'c4', name: '4 empanadas + Coca 350 ml', kitchen: [{ station: 'pizzas', label: '4 empanadas' }], options: [{ label: '', priceCents: pesos(10500), listCents: pesos(11900) }] },
     ],
   },
@@ -30,9 +30,9 @@ export const SECTIONS = [
     hook: 'De litro. Llevando 3 pagás menos.',
     art: 'bottle',
     items: [
-      { code: 'no', name: 'Norte', options: [{ label: '1 litro', priceCents: pesos(8000) }, { label: '3 litros', priceCents: pesos(21000), listCents: pesos(24000) }] },
-      { code: 'im', name: 'Imperial', note: 'IPA, Golden o Lager.', options: [{ label: '1 litro', priceCents: pesos(9000) }, { label: '3 litros', priceCents: pesos(24000), listCents: pesos(27000) }] },
-      { code: 'he', name: 'Heineken', options: [{ label: '1 litro', priceCents: pesos(12000) }, { label: '3 litros', priceCents: pesos(33000), listCents: pesos(36000) }] },
+      { code: 'no', name: 'Norte', options: [{ label: '1 litro', priceCents: pesos(9000) }, { label: '3 litros', priceCents: pesos(24000), listCents: pesos(27000) }] },
+      { code: 'im', name: 'Imperial', note: 'IPA, Golden o Lager.', options: [{ label: '1 litro', priceCents: pesos(10000) }, { label: '3 litros', priceCents: pesos(27000), listCents: pesos(30000) }] },
+      { code: 'he', name: 'Heineken', options: [{ label: '1 litro', priceCents: pesos(13000) }, { label: '3 litros', priceCents: pesos(36000), listCents: pesos(39000) }] },
       { code: 'sn', name: 'Salta Negra', note: 'De litro.', options: [{ label: '', priceCents: pesos(9000) }] },
       { code: 'nl', name: 'Norte en lata', options: [{ label: '', priceCents: pesos(3500) }] },
     ],
