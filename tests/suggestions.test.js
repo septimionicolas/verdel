@@ -63,7 +63,7 @@ test('una respuesta válida vuelve validada, sin precios y con el texto del clie
   const sent = requests.at(-1);
   assert.deepEqual(sent.messages, [{ role: 'user', content: text }]);
   assert.ok(!sent.system.includes(text));
-  assert.match(sent.system, /no1 — Norte · 3 litros — \$ 21\.000/);
+  assert.match(sent.system, /no1 — Norte · 3 litros — \$ 24\.000/);
   assert.equal(sent.output_config.format.type, 'json_schema');
   assert.ok(sent.output_config.format.schema.properties.lines.items.properties.key.enum.includes('ga1'));
   assert.ok(!JSON.stringify(logs).includes('lucas'));

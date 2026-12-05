@@ -10,8 +10,8 @@ test('un pedido se codifica, se lee y se valoriza con los precios de la carta', 
   assert.equal(code, 'v1.7.no1x2-pe0x1-cp0x1');
   const order = priceOrder(optionIndex, decodeOrder(code), VENUE.tableCount);
   assert.equal(order.table, 7);
-  assert.equal(order.totalCents, 8100000);
-  assert.equal(formatAmount(order.totalCents), '81.000');
+  assert.equal(order.totalCents, 8700000);
+  assert.equal(formatAmount(order.totalCents), '87.000');
   assert.deepEqual(order.lines[2].kitchen, [{ station: 'pizzas', label: 'Pizza común' }]);
   assert.deepEqual(order.lines[0].kitchen, []);
 });
