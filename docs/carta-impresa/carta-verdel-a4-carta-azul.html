@@ -129,7 +129,7 @@ document.querySelectorAll('.sec.fizz').forEach((sec)=>{let b='';
   for(let i=0;i<70;i++){const x=38+Math.pow(r(),.6)*62,y=100-Math.pow(r(),1.8)*100,z=r();
     b+='<circle cx="'+x.toFixed(1)+'%" cy="'+y.toFixed(1)+'%" r="'+(1.2+z*z*5).toFixed(1)+'" fill="'+(z>.7?'none':'rgba(255,236,170,.10)')+'" stroke="rgba(255,236,170,'+(.18+z*.25).toFixed(2)+')" stroke-width=".8"/>'}
   sec.insertAdjacentHTML('afterbegin','<svg class="bub" aria-hidden="true">'+b+'</svg>')});
-const q=qrcode(0,'M');q.addData("https://verdel-production.up.railway.app");q.make();
+const q=qrcode(0,'M');q.addData("https://verdel.panelpro.tech");q.make();
 const qr=document.getElementById('qr');if(qr)qr.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
 </script>
 </body></html>
