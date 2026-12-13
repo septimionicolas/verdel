@@ -5,8 +5,8 @@ import { qrSvg } from '../../web/qr.js';
 import { PROMO_TERMS, LEGAL } from '../../web/recibidos-text.js';
 import { LOGO, NORTE } from './marca.mjs';
 
-const SITE = 'https://verdel-production.up.railway.app';
-const SHORT = 'verdel-production.up.railway.app/recibidos.html';
+const SITE = 'https://verdel.panelpro.tech';
+const SHORT = 'verdel.panelpro.tech/recibidos.html';
 const POINTS = process.argv.slice(2).length ? process.argv.slice(2) : ['fa', 'ca', 'ba'];
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const here = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url));

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { SECTIONS, formatAmount } from '../../web/menu.js';
 import { ART } from '../../web/art.js';
 
-const URL_CARTA = 'https://verdel-production.up.railway.app';
+const URL_CARTA = 'https://verdel.panelpro.tech';
 // Logo oficial de Cerveza Norte (foto de perfil de @cerveza.norte): se recorta a la franja del nombre.
 const NORTE = `data:image/png;base64,${readFileSync(new URL('./norte-logo.png', import.meta.url)).toString('base64')}`;
 const byId =Object.fromEntries(SECTIONS.map((s) => [s.id, s]));

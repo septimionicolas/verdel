@@ -118,6 +118,47 @@ sudo certbot --nginx -d verdel.panelpro.tech
 
 certbot agrega el 443 y la redirección desde el 80.
 
+#### Caddy
+
+El servidor de Verdel usa Caddy en lugar de nginx: saca el certificado solo y lo renueva. En `/etc/caddy/Caddyfile`:
+
+```
+verdel.panelpro.tech {
+	encode zstd gzip
+	request_body {
+		max_size 16KB
+	}
+	header {
+		defer
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		Cross-Origin-Opener-Policy "same-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3005 {
+		transport http {
+			response_header_timeout 35s
+		}
+	}
+	log {
+		output file /var/log/caddy/verdel.log {
+			roll_keep_for 336h
+		}
+	}
+}
+```
+
+- Caddy pisa `X-Forwarded-For` con la dirección del cliente: un celular no puede inventarse otra para esquivar los topes del servidor.
+- El archivo de registro tiene que ser del usuario `caddy` (`sudo chown caddy:caddy /var/log/caddy/verdel.log`); si no, Caddy no arranca.
+
+```bash
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
 #### Cloudflare delante
 
 1. Pasá el dominio a Cloudflare y dejá el registro del servidor con la nube naranja (proxied): la dirección pública del servidor deja de verse.
@@ -162,6 +203,8 @@ El instalador deja `verdel-backup.timer`, que todos los días a las 12:00 UTC (9
 - Copia `events.jsonl` y la carpeta `reports` a `/var/backups/verdel/respaldo-AAAA-MM-DD.tar.gz`.
 - Si en ese momento se estaba escribiendo una línea, la deja afuera: el servidor no arranca con una línea cortada.
 - Revisa que el archivo se pueda abrir antes de darlo por bueno y borra los de más de 30 días.
+
+En una instalación nueva, sin `events.jsonl` todavía, el respaldo falla con «No hay …/events.jsonl» hasta que entra el primer evento. Es lo esperado: no hay nada que copiar.
 
 ```bash
 systemctl list-timers verdel-backup.timer
