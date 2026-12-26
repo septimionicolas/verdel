@@ -1,6 +1,6 @@
 // Arma la carta impresa (A3 con 3 mm de sangrado, dos paneles) desde web/menu.js.
 // Uso: node docs/carta-impresa/build.mjs && luego Chrome headless --print-to-pdf.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { SECTIONS, formatAmount } from '../../web/menu.js';
 import { ART } from '../../web/art.js';
 
@@ -37,10 +37,21 @@ function item(it) {
   return `<div class="item${many ? ' many' : ''}"><div class="name">${esc(it.name)}${note}</div><div class="chips n${it.options.length}">${it.options.map(option).join('')}</div></div>`;
 }
 
-function section(id, extra = '') {
+const blankSlot = (withPrice) => (o) => {
+  const label = o.label ? `<span class="opt">${esc(o.label)}</span>` : '';
+  const price = withPrice ? `$${formatAmount(o.priceCents)}` : '';
+  return `<div class="slot${o.featured ? ' feat' : ''}">${label}<span class="blank">${price}</span></div>`;
+};
+
+const blankRow = (withPrice) => (it) => {
+  const note = it.note ? `<span class="note">${esc(it.note)}</span>` : '';
+  return `<div class="row r${it.options.length}"><div class="name"><span>${esc(it.name)}</span>${note}</div>${it.options.map(blankSlot(withPrice)).join('')}</div>`;
+};
+
+function section(id, renderItem = item) {
   const s = byId[id];
   const fizz = FIZZ.has(id) ? ' fizz' : '';
-  return `<section class="sec${fizz} ${extra}${s.title.length>18?' long':''}" style="flex-grow:${s.items.length}"><header><div><h2>${esc(s.title)}</h2><p>${esc(s.hook)}</p></div>${art(s.art)}</header><div class="items">${s.items.map(item).join('')}</div></section>`;
+  return `<section class="sec${fizz} ${s.title.length>18?' long':''}" style="flex-grow:${s.items.length}"><header><div><h2>${esc(s.title)}</h2><p>${esc(s.hook)}</p></div>${art(s.art)}</header><div class="items">${s.items.map(renderItem).join('')}</div></section>`;
 }
 
 // VERDEL en Michroma: la V es un vaso servido hasta arriba (cerveza, burbujas y espuma que desborda); ERDEL sigue con el degradé.
@@ -60,21 +71,24 @@ const logo = (id) => `<svg class="logo" viewBox="0 0 640 120" role="img" aria-la
   <text x="110" ${TXT} letter-spacing="6" fill="url(#${id}g)">ERDEL</text>
 </svg>`;
 
-const cover = `<div class="panel cover">
+const coverPanel = (renderItem) => `<div class="panel cover">
   ${logo('a')}
   <div class="kind">Cervecería</div>
-  <div class="pair">${section('promos')}${section('beers')}</div>
+  <div class="pair">${section('promos', renderItem)}${section('beers', renderItem)}</div>
   <div class="bottom"><div class="qr"><div id="qr"></div><div><b>Pedí desde la mesa</b><span>Escaneá, elegí y el pedido llega a la barra. La carta del celular siempre tiene los precios al día.</span></div></div>
   <img class="norte" src="${NORTE}" alt="Cerveza Norte"></div>
 </div>`;
-const menu = `<div class="panel menu">
+const menuPanel = (renderItem) => `<div class="panel menu">
   <div class="head">${logo('b')}<span>Carta</span></div>
   <div class="cols">
-    <div>${section('snacks')}${section('pizzas')}${section('soft')}</div>
-    <div>${section('sandwiches')}${section('drinks')}</div>
+    <div>${section('snacks', renderItem)}${section('pizzas', renderItem)}${section('soft', renderItem)}</div>
+    <div>${section('sandwiches', renderItem)}${section('drinks', renderItem)}</div>
   </div>
   <div class="foot">Precios en pesos argentinos.</div>
 </div>`;
+
+const cover = coverPanel();
+const menu = menuPanel();
 
 // A4 suelto (210 × 297 mm, sin sangrado) para imprimir en el local: una hoja por panel, con el contenido
 // repartido a lo ancho para que la letra quede del mismo tamaño que en la A3.
@@ -93,7 +107,33 @@ const A4 = `@page{size:210mm 297mm;margin:0}
 .menu .head{margin:1mm 0 4mm}
 .menu .cols{zoom:.9}`;
 
-const html = (panels, extra = '') => `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Carta Verdel impresa</title>
+const BLANK = `.cover{--z:1.27;--h:17mm;--price:8.4mm}
+.menu{--z:1;--h:13mm;--price:6.4mm}
+.row{display:grid;flex:1 1 auto;align-content:center;align-items:end;gap:calc(1.6mm/var(--z)) calc(2mm/var(--z));padding:calc(2.4mm/var(--z)) 0;border-bottom:.25mm solid rgba(142,162,255,.14)}
+.row:last-child{border-bottom:0}
+.cover .row{padding:calc(3.1mm/var(--z)) 0}
+.menu .row .name{font-size:4.2mm;font-stretch:88%}
+.sec>.bub{opacity:.5}
+.a4 .menu .row .name{font-size:4.5mm;font-stretch:105%}
+.row .name{display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--h)/var(--z))}
+.cover .row,.a4 .menu .row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.menu .row,.a4 .cover .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cover .r1 .name,.a4 .menu .r1 .name{grid-column:span 2}
+.a4 .menu .r3 .name{grid-column:span 3;min-height:0}
+.menu .r2 .name,.a4 .cover .r2 .name{grid-column:span 2;min-height:0}
+.a4 .menu .r2 .name,.a4 .cover .r1 .name,.menu .r1 .name{grid-column:auto;min-height:calc(var(--h)/var(--z))}
+.a4 .menu .r1 .name{grid-column:span 2}
+.slot .opt{margin-bottom:calc(1mm/var(--z));color:var(--white)}
+.slot.feat .opt{color:var(--gold);font-weight:700}
+.blank{display:flex;align-items:center;justify-content:center;height:calc(var(--h)/var(--z));background:#fff;border-radius:calc(1.2mm/var(--z));color:var(--ink);font:800 calc(var(--price)/var(--z))/1 Archivo;font-stretch:88%;font-variant-numeric:tabular-nums}
+.a4 .cover{--z:1;--h:16mm;--price:9mm}
+.a4 .menu{--z:.9;--h:11mm;--price:6.4mm}
+.a4 .cover .bottom{margin-top:4mm}
+.a4 .cover .name{font-size:4.8mm}
+.a4 .cover .note{font-size:3.3mm}
+.a4 .cover .opt{font-size:3.4mm}`;
+
+const html = (panels, extra = '', sheetClass = 'sheet') => `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Carta Verdel impresa</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Michroma&display=block" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -178,7 +218,7 @@ body{font-family:Archivo,sans-serif;color:var(--white)}
 .cover .bottom{margin-top:auto}
 ${extra}
 </style></head><body>
-<div class="sheet">
+<div class="${sheetClass}">
 <svg id="stars" aria-hidden="true"></svg>
 ${panels}
 </div>
@@ -214,4 +254,18 @@ const AZUL = [
 const azul = (text) => AZUL.reduce((t, [de, a]) => t.split(de).join(a), text);
 out('carta-verdel-a4-tapa-azul.html', azul(html(cover, A4)));
 out('carta-verdel-a4-carta-azul.html', azul(html(menu, A4)));
-console.log('carta-verdel.html y las A4 verdes y azules escritas');
+
+mkdirSync(new URL('./zocalo-blanco/', import.meta.url), { recursive: true });
+for (const [folder, withPrice] of [['en-blanco', false], ['con-precio', true]]) {
+  const row = blankRow(withPrice);
+  const pieces = {
+    a3: html(coverPanel(row) + menuPanel(row), BLANK),
+    'a4-tapa': html(coverPanel(row), A4 + BLANK, 'sheet a4'),
+    'a4-dorso': html(menuPanel(row), A4 + BLANK, 'sheet a4'),
+  };
+  for (const [piece, text] of Object.entries(pieces)) {
+    out(`zocalo-blanco/${piece}-verde-${folder}.html`, text);
+    out(`zocalo-blanco/${piece}-azul-${folder}.html`, azul(text));
+  }
+}
+console.log('carta-verdel.html y las A4 verdes y azules escritas, más la variante de zócalo blanco');
